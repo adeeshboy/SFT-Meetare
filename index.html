@@ -47,7 +47,36 @@
         </div>
     </div>
 
-    <!-- LOGIN PAGE -->
+    <!-- IDEAMART PRO UPGRADE MODAL (10 Free MCQs Limit & Papers Download Gate) -->
+    <div id="pro-upgrade-modal" class="modal-backdrop" style="display:none;">
+        <div class="modal-card pro-modal-card">
+            <div class="pro-badge">👑 TECHWADDO PRO (IDEAMART)</div>
+            <h3 id="pro-modal-title">Free MCQs 10 සීමාව අවසන්!</h3>
+            <p class="modal-sub" id="pro-modal-desc">
+                ඔබට නොමිලේ MCQ ප්‍රශ්න 10ක් පිළිතුරු සැපයීමට හැකි වුණා. සියලුම MCQs සහ Past Papers Downloads ලබා ගැනීමට IdeaMart Pro සක්‍රීය කරන්න.
+            </p>
+
+            <ul class="pro-benefits-list">
+                <li>✅ Unlimited Lesson & Unit MCQs (SFT • ET • ICT)</li>
+                <li>✅ Past Papers PDF Download & Access</li>
+                <li>✅ Weekly Leaderboard & Full Progress Tracking</li>
+            </ul>
+
+            <div class="pro-plan-box">
+                <div class="pro-price">IdeaMart Mobile Billing</div>
+                <div class="pro-note" id="pro-status-note">IdeaMart approval ලැබුණු පසු subscription link / webhook හරහා Pro සක්‍රීය වේ (Admin හරහා Manual Pro ද ලබා ගත හැක).</div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" onclick="closeProUpgradeModal()" class="btn-cancel">පසුවට</button>
+                <button type="button" onclick="startIdeaMartSubscription()" class="btn-submit-mcq pro-cta-btn">
+                    🚀 IdeaMart Pro ගන්න
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GOOGLE LOGIN ONLY PAGE -->
     <div id="login-page" class="page active">
         <button type="button" class="theme-toggle-btn floating-theme-btn" id="login-theme-btn" onclick="toggleTheme()" title="Switch Dark / Light Mode">
             <i class="fas fa-sun"></i>
@@ -65,29 +94,6 @@
                 </div>
                 <span class="google-btn-text">Sign in with Google</span>
             </button>
-
-            <div class="divider"><span>OR WITH EMAIL</span></div>
-
-            <form id="login-form">
-                <div class="input-group">
-                    <span class="input-icon"><i class="far fa-user"></i></span>
-                    <input type="text" id="username" placeholder="Enter your name" required>
-                </div>
-                <div class="input-group pass-group">
-                    <span class="input-icon"><i class="far fa-key"></i></span>
-                    <input type="password" id="password" placeholder="Enter Password (1234)" required>
-                    <i class="far fa-eye" id="toggle-password"></i>
-                </div>
-                
-                <div class="login-options">
-                    <label class="remember-me">
-                        <input type="checkbox"> <span>Remember Me</span>
-                    </label>
-                    <a href="#" class="forgot-link">Forgot?</a>
-                </div>
-
-                <button type="submit" class="btn-primary" id="login-submit-btn">Login with Password 🚀</button>
-            </form>
         </div>
     </div>
 
@@ -98,6 +104,9 @@
             <div class="logo">Techwaddo</div>
             
             <div class="user-profile">
+                <button type="button" class="theme-toggle-btn trophy-nav-btn" id="navbar-leaderboard-btn" onclick="openLeaderboardDrawer()" title="Open Weekly Leaderboard">
+                    <i class="fas fa-trophy"></i>
+                </button>
                 <button type="button" class="theme-toggle-btn" id="navbar-theme-btn" onclick="toggleTheme()" title="Switch Dark / Light Mode">
                     <i class="fas fa-sun"></i>
                 </button>
@@ -106,7 +115,7 @@
             </div>
         </header>
 
-        <!-- SIDEBAR (Options moved here) -->
+        <!-- SIDEBAR -->
         <div id="sidebar" class="sidebar">
             <button id="close-btn" class="close-btn">&times;</button>
             <div class="sidebar-content">
@@ -124,7 +133,7 @@
                     <button type="button" class="side-nav-btn side-nav-mcq" onclick="openAddMcqFromSidebar()">
                         <i class="fas fa-plus-circle"></i> Add MCQ
                     </button>
-                    <button type="button" class="side-nav-btn" id="tab-leaderboard" onclick="selectSideView('leaderboard')">
+                    <button type="button" class="side-nav-btn" id="tab-leaderboard" onclick="openLeaderboardFromSidebar()">
                         <i class="fas fa-trophy"></i> Weekly Leaderboard
                     </button>
                     <button type="button" class="side-nav-btn side-nav-admin" id="tab-admin" style="display:none;" onclick="selectSideView('admin')">
@@ -162,6 +171,30 @@
         </div>
         <div id="sidebar-overlay" class="sidebar-overlay"></div>
 
+        <!-- WEEKLY LEADERBOARD SLIDE-IN SIDE DRAWER -->
+        <aside id="leaderboard-drawer" class="leaderboard-drawer" aria-hidden="true">
+            <div class="leaderboard-drawer-header">
+                <div>
+                    <h2 class="cat-title" style="margin-bottom:2px;">
+                        <i class="fas fa-trophy" style="color:#fbbf24;"></i> Weekly Leaderboard
+                    </h2>
+                    <p class="leaderboard-week-label" id="leaderboard-week-label">සතිය: Loading...</p>
+                </div>
+                <button type="button" class="close-btn" onclick="closeLeaderboardDrawer()" title="Close Leaderboard">&times;</button>
+            </div>
+
+            <div class="leaderboard-scope-pills" id="leaderboard-scope-bar" style="margin-bottom:12px;">
+                <button type="button" class="lb-scope-btn active" id="lb-scope-STREAM" onclick="setLeaderboardScope('STREAM')">Current Stream</button>
+                <button type="button" class="lb-scope-btn" id="lb-scope-ALL" onclick="setLeaderboardScope('ALL')">All Streams</button>
+            </div>
+
+            <div id="leaderboard-my-rank" class="leaderboard-my-rank" style="display:none;"></div>
+            <div id="leaderboard-container" class="leaderboard-list">
+                <p class="leaderboard-empty">🔄 Leaderboard load වෙමින් පවතී...</p>
+            </div>
+        </aside>
+        <div id="leaderboard-overlay" class="sidebar-overlay" onclick="closeLeaderboardDrawer()"></div>
+
         <main class="main-content">
             
             <!-- ====== ADSTERRA BANNER 320x50 ====== -->
@@ -197,34 +230,27 @@
                 </button>
             </div>
 
-            <!-- Dynamic Subject Filters (SFT / ET / ICT වලට අනුව වෙනස් වේ) -->
+            <!-- Dynamic Subject Filters -->
             <div class="subject-filter-container" id="subject-filter-bar"></div>
 
             <div class="dashboard-grid-layout" id="dashboard-grid">
                 
                 <!-- Admin Panel Section -->
                 <section class="cat-section" id="section-admin" style="display:none;">
-                    <h2 class="cat-title admin-title"><i class="fas fa-user-shield"></i> Admin: පරීක්ෂා කිරීමට ඇති ප්‍රශ්න (Pending MCQs)</h2>
+                    <h2 class="cat-title admin-title"><i class="fas fa-user-shield"></i> Admin Panel — Manual Pro & Pending MCQs</h2>
+
+                    <div class="admin-manual-pro-card">
+                        <h3 style="margin-bottom:8px;font-size:16px;">👑 Manual Pro Access දෙන්න</h3>
+                        <div class="manual-pro-row">
+                            <input type="text" id="manual-pro-target" placeholder="Student Email හෝ Firebase UID" class="modal-input" style="flex:2;min-width:200px;margin:0;">
+                            <input type="number" id="manual-pro-days" value="30" min="1" max="3650" placeholder="Days" class="modal-input" style="width:100px;margin:0;">
+                            <button type="button" onclick="grantManualPro()" class="btn-submit-mcq" style="white-space:nowrap;">Grant Pro ✅</button>
+                        </div>
+                        <div id="manual-pro-status" style="margin-top:8px;font-size:13px;"></div>
+                    </div>
+
+                    <h3 style="margin:12px 0 6px;font-size:16px;">📝 Pending MCQs</h3>
                     <div id="admin-pending-container" class="admin-pending-list"></div>
-                </section>
-
-
-                <!-- Weekly Leaderboard Section -->
-                <section class="cat-section" id="section-leaderboard">
-                    <div class="leaderboard-header-row">
-                        <div>
-                            <h2 class="cat-title" style="margin-bottom:4px;"><i class="fas fa-trophy" style="color:#fbbf24;"></i> Weekly Leaderboard (සතිපතා ශ්‍රේණිගත කිරීම)</h2>
-                            <p class="leaderboard-week-label" id="leaderboard-week-label">සතිය: Loading...</p>
-                        </div>
-                        <div class="leaderboard-scope-pills" id="leaderboard-scope-bar">
-                            <button type="button" class="lb-scope-btn active" id="lb-scope-STREAM" onclick="setLeaderboardScope('STREAM')">Current Stream</button>
-                            <button type="button" class="lb-scope-btn" id="lb-scope-ALL" onclick="setLeaderboardScope('ALL')">All Streams</button>
-                        </div>
-                    </div>
-                    <div id="leaderboard-my-rank" class="leaderboard-my-rank" style="display:none;"></div>
-                    <div id="leaderboard-container" class="leaderboard-list">
-                        <p class="leaderboard-empty">🔄 Leaderboard load වෙමින් පවතී...</p>
-                    </div>
                 </section>
 
                 <section class="cat-section" id="section-syllabus">
