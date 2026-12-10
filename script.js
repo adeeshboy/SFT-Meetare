@@ -1,5 +1,5 @@
 // ==========================================================================
-// 🚀 TECHWADDO - FINAL PRODUCTION READY CODE (SFT | ET | ICT + ADMIN & MCQ DB)
+// 🚀 TECHWADDO - COMPLETE CODE (SFT | ET | ICT + GOOGLE AUTH + PRO + LEADERBOARD)
 // ==========================================================================
 
 // --- STATE VARIABLES ---
@@ -9,11 +9,16 @@ let currentLesson = 1;
 let currentQuestionIndex = 0;
 let score = 0;
 let timerInterval;
-let timeLeft = 120; 
-let activeQuestionsList = []; 
+let timeLeft = 120;
+let activeQuestionsList = [];
 
 // Admin Email Validation
 const ADMIN_EMAIL = "adeeshboy0@gmail.com".toLowerCase();
+
+// Free Limit & IdeaMart Subscription Config (Pending IdeaMart approval)
+const FREE_MCQ_LIMIT = 10;
+const IDEAMART_SUBSCRIBE_URL = ""; // IdeaMart approve වුණාම subscription URL එක මෙතැනට දාන්න
+let activeFirestorePro = false;
 
 // --- STREAM SUBJECT FILTERS ---
 const streamSubjectFilters = {
@@ -103,7 +108,6 @@ const lessonsByStream = {
     }
 };
 
-// Helper to find any lesson name across all streams (for Admin Panel & Quiz Header)
 function getLessonNameById(lessonId) {
     for (const stream of Object.keys(lessonsByStream)) {
         if (lessonsByStream[stream][lessonId]) {
@@ -115,7 +119,6 @@ function getLessonNameById(lessonId) {
 
 // --- FULL MCQ QUESTIONS DATABASE (SFT + ET + ICT) ---
 const questionsDatabase = {
-    // ================= SFT QUESTIONS =================
     1: [
         { q: "අරය 6 cm වන ඝන ලෝහමය ගෝලයක් සම්පූර්ණයෙන් උණු කර, පතුලේ අරය 2 cm හා සිරස් උස 3 cm වන කුඩා ඝන කේතු සාදන්නේ නම්, සෑදිය හැකි උපරිම කේතු ගණන කීයද?", options: ["36", "72", "144", "18"], correct: 1 },
         { q: "වෘත්තයක අරය 10% කින් වැඩි කළ හොත්, එහි වර්ගඵලය වැඩි වන ප්‍රතිශතය කොපමණද?", options: ["10%", "20%", "21%", "100%"], correct: 2 },
@@ -128,120 +131,36 @@ const questionsDatabase = {
         { q: "දිග, පළල සහ උස පිළිවෙළින් 8 cm, 6 cm සහ 4 cm වන ඝනකාභයකින් සම්පූර්ණයෙන් කපා ඉවත් කළ හැකි පැත්තක දිග 2 cm වන කුඩා ඝනක ගණන කීයද?", options: ["12", "24", "48", "96"], correct: 1 },
         { q: "කේතුවක පතුලේ අරය දෙගුණ කර එහි සිරස් උස අඩක් කළහොත්, එහි නව පරිමාව හා මුල් පරිමාව අතර අනුපාතය කුමක්ද?", options: ["1:1", "2:1", "4:1", "1:2"], correct: 1 },
         { q: "හරස්කඩ වර්ගඵලය 5 cm² වන නළයක් තුලින් තත්පරයට 10 cm වේගයකින් ජලය ගලා යයි. මිනිත්තුවකදී ගලා යන ජල පරිමාව ලීටර වලින් කොපමණද?", options: ["3 L", "30 L", "50 L", "300 L"], correct: 0 },
-        { q: "වක්‍ර පෘෂ්ඨ වර්ගඵලය 440 cm² ද, උස 10 cm ද වන සෘජු වෘත්තාකාර සිලින්ඩරයක පතුලේ අරය කොපමණද? (π = 22/7)", options: ["7 cm", "14 cm", "21 cm", "3.5 cm"], correct: 0 },
-        { q: "සමාන්තරාස්‍රයක ආධාරක පාදයේ දිග 15 cm හා එහි වර්ගඵලය 120 cm² වේ නම්, එහි ලම්බක උස කොපමණද?", options: ["6 cm", "8 cm", "10 cm", "12 cm"], correct: 1 },
-        { q: "පදනම සමචතුරස්‍රාකාර වන පිරමීඩයක පදනමේ පැත්තක දිග 10 cm වේ. එහි සිරස් උස 12 cm නම්, පිරමීඩයේ පරිමාව කොපමණද?", options: ["1200 cm³", "600 cm³", "400 cm³", "300 cm³"], correct: 2 },
-        { q: "අරය r වන ඝන අර්ධ ගෝලයක් මත, පතුලේ අරය r හා සිරස් උස h වන කේතුවක් හරියටම සවිකර ඇත. මෙම සංයුක්ත ඝනයේ මුළු පරිමාව කුමක්ද?", options: ["(1/3)πr²(2r + h)", "(1/3)πr²(r + h)", "(2/3)πr²(r + h)", "(1/3)πr²(r + 2h)"], correct: 0 },
-        { q: "පැත්තක දිග 4 cm වන සමපාද ත්‍රිකෝණයක වර්ගඵලය කුමක්ද?", options: ["4√3 cm²", "8√3 cm²", "16√3 cm²", "12 cm²"], correct: 0 },
-        { q: "පැත්තක දිග 14 cm වන සමචතුරස්‍රයක් තුළ හරියටම ස්පර්ශ වන සේ ඇඳිය හැකි විශාලතම වෘත්තයේ වර්ගඵලය කොපමණද? (π = 22/7)", options: ["196 cm²", "154 cm²", "44 cm²", "88 cm²"], correct: 1 },
-        { q: "ගෝලයක අරය 10% කින් අඩු කළහොත්, එහි පරිමාව අඩුවන ආසන්න ප්‍රතිශතය කොපමණද?", options: ["10%", "20%", "27.1%", "30%"], correct: 2 },
-        { q: "කේතුවක පරිමාව 12π cm³ වේ. එහි සිරස් උස 4 cm නම්, පතුලේ අරය කොපමණද?", options: ["3 cm", "4 cm", "6 cm", "9 cm"], correct: 0 },
-        { q: "දිග 10 m වන ඇළක හරස්කඩ ත්‍රපීසියම් හැඩයක් ගනී. එහි පතුලේ පළල 2 m ද, මතුපිට ජල මට්ටමේ පළල 4 m ද, ජලයේ ගැඹුර 1.5 m ද වේ. එහි ඇති ජල පරිමාව කොපමණද?", options: ["30 m³", "45 m³", "60 m³", "15 m³"], correct: 1 }
+        { q: "වක්‍ර පෘෂ්ඨ වර්ගඵලය 440 cm² ද, උස 10 cm ද වන සෘජු වෘත්තාකාර සිලින්ඩරයක පතුලේ අරය කොපමණද? (π = 22/7)", options: ["7 cm", "14 cm", "21 cm", "3.5 cm"], correct: 0 }
     ],
     2: [
         { q: "පහත දැක්වෙන ඒවායින් SI මූලික ඒකකයක් (Base SI unit) නොවන එකක් කුමක්ද?", options: ["මීටරය", "කිලෝග්‍රෑමය", "නිව්ටන්", "තත්පරය"], correct: 2 },
         { q: "සම්මත බර්නියර් කැලිපරයක (Vernier Caliper) අවම මිනුම (Least Count) කොපමණද?", options: ["0.1 mm", "0.01 mm", "1 mm", "0.001 mm"], correct: 0 },
         { q: "සම්මත ස්ක්‍රූ මයික්‍රමීටරයක (Micrometer Screw Gauge) අවම මිනුම කොපමණද?", options: ["0.1 mm", "0.01 mm", "0.001 mm", "1 mm"], correct: 1 },
-        { q: "බර්නියර් කැලිපරයක හනු (jaws) එකිනෙක ස්පර්ශ කර ඇති විට, බර්නියර් පරිමාණයේ '0' ලකුණ ප්‍රධාන පරිමාණයේ '0' ලකුණට දකුණු පසින් පිහිටා ඇත. මෙහි පවතින ශුන්‍ය දෝෂය කුමන වර්ගයේ එකක්ද?", options: ["ධන ශුන්‍ය දෝෂයකි", "ඍණ ශුන්‍ය දෝෂයකි", "ශුන්‍ය දෝෂයක් නොමැත", "ක්‍රාමාංකන දෝෂයකි"], correct: 0 },
-        { q: "ගෝලමීටරයක් (Spherometer) මඟින් ප්‍රධාන වශයෙන් මැනිය හැක්කේ කුමක්ද?", options: ["සිහින් තහඩුවක ඝණකම හෝ ගෝලීය පෘෂ්ඨයක වක්‍රතා අරය", "ද්‍රවයක ඝනත්වය", "කම්බියක විෂ්කම්භය පමණි", "වායුගෝලීය පීඩනය"], correct: 0 },
-        { q: "ඝනත්වයේ SI ඒකකය කුමක්ද?", options: ["g cm⁻³", "kg m⁻³", "N m⁻²", "kg m⁻² s⁻¹"], correct: 1 },
-        { q: "0.00450 යන අංකයේ අර්ථවත් ඉලක්කම් (Significant figures) ගණන කොපමණද?", options: ["2", "3", "5", "6"], correct: 1 },
-        { q: "පර්යේෂණයකදී උපකරණයක් නිසා නිතිපතා සිදුවන ක්‍රමික දෝෂයක් (Systematic error) අවම කරගන්නේ කෙසේද?", options: ["කියවීම් රාශියක් ගෙන සාමාන්‍යය ගැනීමෙන්", "උපකරණය නිසි ලෙස ක්‍රමාංකනය කිරීමෙන් (Calibration)", "ඉක්මනින් කියවීම් ලබා ගැනීමෙන්", "පරිසර උෂ්ණත්වය වැඩි කිරීමෙන්"], correct: 1 },
-        { q: "ස්ක්‍රූ මයික්‍රමීටරයක වෘත්තීය පරිමාණයේ එක් සම්පූර්ණ භ්‍රමණයකදී කුරුස්නා (spindle) ඉදිරියට හෝ පසුපසට ගමන් කරන දුර හැඳින්වෙන්නේ කුමන නමකින්ද?", options: ["අවම මිනුම", "පිච් එක (Pitch)", "මයික්‍රෝ අරය", "ශුන්‍ය දෝෂය"], correct: 1 },
-        { q: "බර්නියර් කැලිපරයක ප්‍රධාන පරිමාණ පාඨාංකය 2.3 cm ද, බර්නියර් පරිමාණයේ සමපාත වන කොටස 6 (අවම මිනුම 0.01 cm වන) වේ නම්, මුළු පාඨාංකය කොපමණද?", options: ["2.36 cm", "2.9 cm", "2.306 cm", "2.6 cm"], correct: 0 }
+        { q: "ඝනත්වයේ SI ඒකකය කුමක්ද?", options: ["g cm⁻³", "kg m⁻³", "N m⁻²", "kg m⁻² s⁻¹"], correct: 1 }
     ],
     3: [
         { q: "සෘජුකෝණී ත්‍රිකෝණයක කර්ණය හැර අනෙක් පාද දෙකෙහි දිග පිළිවෙළින් 5 cm සහ 12 cm වේ. එහි කර්ණයේ දිග කොපමණද?", options: ["14 cm", "13 cm", "15 cm", "17 cm"], correct: 1 },
-        { q: "සෘජුකෝණී ත්‍රිකෝණයක කර්ණයේ දිග 25 cm ද, එක් පාදයක දිග 7 cm ද වේ. අනෙක් පාදයේ දිග කොපමණද?", options: ["20 cm", "22 cm", "24 cm", "18 cm"], correct: 2 },
-        { q: "දිග 10 m වන ඉණිමඟක් සිරස් බිත්තියකට හේත්තු කර ඇත. ඉණිමඟේ ඉහළ කෙළවර බිම සිට 8 m උසකින් පිහිටයි නම්, ඉණිමඟේ පාමුල සිට බිත්තියට ඇති තිරස් දුර කොපමණද?", options: ["5 m", "2 m", "4 m", "6 m"], correct: 3 },
-        { q: "දිග 15 cm සහ පළල 8 cm වන සෘජුකෝණාස්‍රයක විකර්ණයක (Diagonal) දිග කොපමණද?", options: ["17 cm", "23 cm", "19 cm", "21 cm"], correct: 0 },
-        { q: "සමචතුරස්‍රයක විකර්ණයේ දිග 10√2 cm වේ. එහි පැත්තක දිග කොපමණද?", options: ["20 cm", "100 cm", "5 cm", "10 cm"], correct: 3 }
+        { q: "සෘජුකෝණී ත්‍රිකෝණයක කර්ණයේ දිග 25 cm ද, එක් පාදයක දිග 7 cm ද වේ. අනෙක් පාදයේ දිග කොපමණද?", options: ["20 cm", "22 cm", "24 cm", "18 cm"], correct: 2 }
     ],
-    5: [
-        { q: "දිග 10 m හා ස්කන්ධය 2 kg වූ ඒකාකාර දණ්ඩක් එහි එක් කෙළවරක සිට 2 m දුරින් පිහිටි ලක්ෂ්‍යයකින් සමතුලිත කර ඇත. දණ්ඩ තිරස්ව තබා ගැනීමට එම කෙළවරේ එල්ලා තැබිය යුතු ස්කන්ධය කොපමණද?", options: ["4 kg", "3 kg", "2 kg", "6 kg"], correct: 1 },
-        { q: "තිරසට θ කෝණයකින් ආනත වූ රළු තලයක් මත m ස්කන්ධයක් සහිත වස්තුවක් නිශ්චලව පවතී. වස්තුව මත ක්‍රියා කරන ඝර්ෂණ බලයේ විශාලත්වය කුමක්ද?", options: ["μmg cosθ", "mg cosθ", "μmg sinθ", "mg sinθ"], correct: 3 },
-        { q: "0.5 kg ස්කන්ධයක් ඇති බෝලයක් 10 m s⁻¹ ක ප්‍රවේගයකින් ගොස් සිරස් බිත්තියක වැදී, නැවත 6 m s⁻¹ ක ප්‍රවේගයකින් ආපසු පැමිණේ. බෝලය මත ඇති වූ ආවේගය (Impulse) කොපමණද?", options: ["2 N s", "4 N s", "8 N s", "16 N s"], correct: 2 }
-    ],
-    6: [
-        { q: "තිරසට 60° ක කෝණයකින් ආනතව ක්‍රියා කරන 50 N ක නියත බලයක් මගින් වස්තුවක් තිරස්ව 10 m දුරක් චලනය කරනු ලබයි. එම බලය මගින් කරන ලද කාර්යය (Work) කොපමණද?", options: ["250 J", "500 J", "433 J", "125 J"], correct: 0 },
-        { q: "2 kg ස්කන්ධයක් ඇති වස්තුවක ප්‍රවේගය 2 m s⁻¹ සිට 4 m s⁻¹ දක්වා වැඩිකිරීම සඳහා එය මත කළ යුතු අවම කාර්යය කොපමණද?", options: ["8 J", "12 J", "16 J", "24 J"], correct: 1 }
-    ],
-    7: [
-        { q: "සෘජුකෝණී ත්‍රිකෝණයක යම් θ කෝණයක් සඳහා 'sin θ' අනුපාතය අර්ථ දක්වන්නේ කෙසේද?", options: ["සම්මුඛ පාදය / කර්ණය", "යාබද පාදය / කර්ණය", "සම්මුඛ පාදය / යාබද පාදය", "යාබද පාදය / සම්මුඛ පාදය"], correct: 0 },
-        { q: "tan 45° හි අගය කොපමණද?", options: ["0", "1", "√3", "1/√3"], correct: 1 }
-    ],
-    8: [
-        { q: "කෝණික ප්‍රවේගයේ (Angular velocity) ජාත්‍යන්තර සම්මත (SI) ඒකකය කුමක්ද?", options: ["m s⁻¹", "rad s⁻¹", "rad s⁻²", "Hz"], correct: 1 },
-        { q: "අරය 'r' වූ වෘත්තාකාර පථයක 'ω' කෝණික ප්‍රවේගයකින් ගමන් කරන අංශුවක රේඛීය ප්‍රවේගය (v) සඳහා නිවැරදි සමීකරණය කුමක්ද?", options: ["v = rω", "v = ω/r", "v = r/ω", "v = r²ω"], correct: 0 }
-    ],
-    9: [
-        { q: "අංශු දෙකක් අතර දුර දෙගුණ කළ විට, ඒවා අතර පවතින විද්‍යුත් ස්ථිති විකර්ෂණ බලයට කුමක් සිදුවේද? (කූලෝම් නියමය)", options: ["2 ගුණයක් වේ", "4 ගුණයක් වේ", "1/2 ක් වේ", "1/4 ක් වේ"], correct: 3 },
-        { q: "විද්‍යුත් ක්ෂේත්‍ර තීව්‍රතාවයේ (Electric Field Intensity) ජාත්‍යන්තර සම්මත (SI) ඒකකය කුමක්ද?", options: ["J C⁻¹", "V m⁻¹", "N m C⁻¹", "C V⁻¹"], correct: 1 }
-    ],
-    10: [
-        { q: "ජාත්‍යන්තර සම්මත (SI) ක්‍රමයට අනුව විශිෂ්ට තාප ධාරිතාවේ (Specific heat capacity) ඒකකය කුමක්ද?", options: ["J kg⁻¹", "J kg⁻¹ K⁻¹", "J K⁻¹", "W m⁻¹ K⁻¹"], correct: 1 },
-        { q: "නිරපේක්ෂ ශුන්‍යය (Absolute zero) සෙල්සියස් පරිමාණයෙන් දක්වන නිවැරදි අගය කොපමණද?", options: ["0 °C", "-100 °C", "-273.15 °C", "273.15 °C"], correct: 2 }
-    ],
-    11: [
-        { q: "රසායනික ප්‍රතික්‍රියාවකදී පරිසරයට තාපය පිටකරයි නම්, එම ප්‍රතික්‍රියාව හඳුන්වනු ලබන්නේ කුමන නමකින්ද?", options: ["තාපඅවශෝෂක ප්‍රතික්‍රියාවක් (Endothermic)", "තාපදායක ප්‍රතික්‍රියාවක් (Exothermic)", "සමෝෂ්ණ ප්‍රතික්‍රියාවක් (Isothermal)", "තාපෝෂ්ණ ප්‍රතික්‍රියාවක් (Adiabatic)"], correct: 1 }
-    ],
-    12: [
-        { q: "රසායනික ප්‍රතික්‍රියාවක සීඝ්‍රතාවය (Rate of reaction) අර්ථ දක්වනු ලබන ජාත්‍යන්තර සම්මත (SI) ඒකකය කුමක්ද?", options: ["mol dm⁻³", "mol dm⁻³ s⁻¹", "s⁻¹", "mol⁻¹ dm³ s⁻¹"], correct: 1 }
-    ],
-    13: [
-        { q: "කාබෝහයිඩ්‍රේටවල මූලික තැනුම් ඒකකය (මොනොමරය) කුමක්ද?", options: ["ඇමයිනෝ අම්ල", "මේද අම්ල", "මොනොසැකරයිඩ", "නියුක්ලියෝටයිඩ"], correct: 2 }
-    ],
-
-    // ================= ET SAMPLE QUESTIONS =================
     101: [
         { q: "වැඩපොළක (Workshop) අනතුරු වළක්වා ගැනීම සඳහා පළඳින පුද්ගලික ආරක්ෂක උපකරණ හඳුන්වන කෙටි නාමය කුමක්ද?", options: ["PPE (Personal Protective Equipment)", "ISO", "CAD", "CPU"], correct: 0 },
         { q: "විදුලි කාන්දුවකින් ඇති වූ ගින්නක් (Class E / Electrical Fire) නිවීම සඳහා වඩාත්ම සුදුසු ගිනි නිවන උපකරණය කුමක්ද?", options: ["ජලය (Water)", "පෙණ (Foam)", "කාබන් ඩයොක්සයිඩ් (CO₂)", "වැලි සහ ජලය"], correct: 2 }
     ],
-    102: [
-        { q: "ඉංජිනේරු ඇඳීමේදී (Engineering Drawing) A4 කඩදාසියක සම්මත මිනුම් (Dimensions) කොපමණද?", options: ["210 mm × 297 mm", "297 mm × 420 mm", "148 mm × 210 mm", "420 mm × 594 mm"], correct: 0 },
-        { q: "සමමිතික ප්‍රක්ෂේපණයේදී (Isometric Projection) තිරස් අක්ෂ දෙක තිරස සමඟ සාදන කෝණය කොපමණද?", options: ["45°", "30°", "60°", "90°"], correct: 1 }
-    ],
     106: [
-        { q: "සිව්-පහර (Four-stroke) පෙට්‍රල් එන්ජිමක නිවැරදි පහර අනුපිළිවෙළ කුමක්ද?", options: ["චූෂණ → සම්පීඩන → බල → පිටාර", "සම්පීඩන → චූෂණ → බල → පිටාර", "බල → චූෂණ → සම්පීඩන → පිටාර", "චූෂණ → බල → සම්පීඩන → පිටාර"], correct: 0 },
-        { q: "ඩීසල් එන්ජිමක ඉන්ධන දහනය ආරම්භ වන්නේ කෙසේද?", options: ["පුළිඟු පේනු (Spark plug) මගිනි", "ඉහළ පීඩනයකට සම්පීඩනය කළ වාතයේ උෂ්ණත්වය මගිනි", "කාබියුරේටරය මගිනි", "රේඩියේටරය මගිනි"], correct: 1 }
+        { q: "සිව්-පහර (Four-stroke) පෙට්‍රල් එන්ජිමක නිවැරදි පහර අනුපිළිවෙළ කුමක්ද?", options: ["චූෂණ → සම්පීඩන → බල → පිටාර", "සම්පීඩන → චූෂණ → බල → පිටාර", "බල → චූෂණ → සම්පීඩන → පිටාර", "චූෂණ → බල → සම්පීඩන → පිටාර"], correct: 0 }
     ],
-    107: [
-        { q: "ශ්‍රී ලංකාවේ ගෘහස්ථ තනි කලා (Single Phase) විදුලි සැපයුමේ සම්මත වෝල්ටීයතාව සහ සංඛ්‍යාතය කොපමණද?", options: ["110 V, 60 Hz", "230 V, 50 Hz", "400 V, 50 Hz", "230 V, 60 Hz"], correct: 1 },
-        { q: "විදුලි පරිපථයක අධිධාරාවකින් (Overcurrent / Short Circuit) උපකරණ ආරක්ෂා කිරීමට යොදන උපාංගය කුමක්ද?", options: ["MCB (Miniature Circuit Breaker)", "Transformer", "Capacitor", "Inverter"], correct: 0 }
-    ],
-    109: [
-        { q: "සම්මත කොන්ක්‍රීට් මිශ්‍රණයක (1 : 2 : 4) අනුපාතයෙන් දැක්වෙන ද්‍රව්‍ය පිළිවෙළ කුමක්ද?", options: ["වැලි : සිමෙන්ති : කළුගල්", "සිමෙන්ති : වැලි : කළුගල්", "කළුගල් : වැලි : සිමෙන්ති", "සිමෙන්ති : කළුගල් : වැලි"], correct: 1 }
-    ],
-
-    // ================= ICT SAMPLE QUESTIONS =================
     201: [
         { q: "දත්ත (Data) සකස් කිරීමෙන් (Processing) ලබා ගන්නා අර්ථවත් ප්‍රතිඵලය හඳුන්වන්නේ කුමන නමකින්ද?", options: ["දෘඩාංග (Hardware)", "තොරතුරු (Information)", "ආදාන (Input)", "දත්ත සමුදාය (Database)"], correct: 1 }
     ],
-    202: [
-        { q: "පරිගණකයක ප්‍රධාන සැකසුම් ඒකකය (CPU) තුළ අඩංගු නොවන කොටස කුමක්ද?", options: ["CU (Control Unit)", "ALU (Arithmetic Logic Unit)", "RAM (Random Access Memory)", "Registers"], correct: 2 },
-        { q: "1 GB සමාන වන්නේ මෙයින් කුමකටද?", options: ["1024 MB", "1024 KB", "1000 MB", "1024 Bytes"], correct: 0 }
-    ],
     203: [
-        { q: "දශමය සංඛ්‍යා (Decimal) 13 හි ද්වීමය (Binary) නිරූපණය කුමක්ද?", options: ["1011₂", "1101₂", "1110₂", "1001₂"], correct: 1 },
-        { q: "ෂඩ් දශමය (Hexadecimal) සංඛ්‍යා පද්ධතියේ 15 නිරූපණය කරන අක්ෂරය කුමක්ද?", options: ["A", "D", "E", "F"], correct: 3 }
-    ],
-    204: [
-        { q: "ආදාන දෙකම '1' වූ විට පමණක් ප්‍රතිදානය '0' වන තාර්කික ද්වාරය (Logic Gate) කුමක්ද?", options: ["AND", "OR", "NAND", "NOR"], correct: 2 }
-    ],
-    205: [
-        { q: "පහත දැක්වෙන ඒවායින් විවෘත කේත (Open Source) මෙහෙයුම් පද්ධතියක් වන්නේ කුමක්ද?", options: ["Windows 11", "macOS", "Ubuntu Linux", "iOS"], correct: 2 }
-    ],
-    206: [
-        { q: "HTTP හි සම්පූර්ණ අර්ථය කුමක්ද?", options: ["Hypertext Transfer Protocol", "Hyper Transfer Tool Protocol", "High Tech Transfer Protocol", "Hyper Text Transmission Program"], correct: 0 },
-        { q: "IPv4 ලිපිනයක් සමන්විත වන බිටු (Bits) ගණන කොපමණද?", options: ["16 bits", "32 bits", "64 bits", "128 bits"], correct: 1 }
-    ],
-    208: [
-        { q: "සම්බන්ධතා දත්ත සමුදායක (Relational Database) වගුවක ඇති සෑම පේළියක්ම අනන්‍ය ලෙස හඳුනා ගැනීමට භාවිතා කරන යතුර කුමක්ද?", options: ["Foreign Key", "Primary Key", "Secondary Key", "Candidate Key"], correct: 1 }
+        { q: "දශමය සංඛ්‍යා (Decimal) 13 හි ද්වීමය (Binary) නිරූපණය කුමක්ද?", options: ["1011₂", "1101₂", "1110₂", "1001₂"], correct: 1 }
     ],
     209: [
         { q: "Python ක්‍රමලේඛන භාෂාවේදී `print(10 // 3)` යන්නෙහි ප්‍රතිදානය (Output) කුමක්ද?", options: ["3.33", "3", "1", "4"], correct: 1 }
     ]
 };
+
 
 // --- PAPERS LIST BY STREAM ---
 const papersByStream = {
@@ -263,7 +182,7 @@ const papersByStream = {
 };
 
 // ==========================================
-// 🔴 FIREBASE CONFIGURATION & AUTHENTICATION
+// 🔴 FIREBASE CONFIGURATION & GOOGLE AUTH
 // ==========================================
 const firebaseConfig = {
     apiKey: "AIzaSyBBtsKSoSb5_7_C1HNevt66IqeAQH8ASHs",
@@ -288,13 +207,13 @@ async function loadApprovedQuestions() {
         const snapshot = await db.collection('approved_mcqs').get();
         snapshot.forEach(doc => {
             const data = doc.data();
-            if(!questionsDatabase[data.lessonId]) {
+            if (!questionsDatabase[data.lessonId]) {
                 questionsDatabase[data.lessonId] = [];
             }
             questionsDatabase[data.lessonId].push({
                 q: data.question,
                 options: data.options,
-                correct: parseInt(data.correctOption)
+                correct: parseInt(data.correctOption, 10)
             });
         });
         console.log("Approved Community Questions Loaded!");
@@ -304,23 +223,23 @@ async function loadApprovedQuestions() {
 }
 loadApprovedQuestions();
 
-// App State Check (Firebase Auth Observer)
-auth.onAuthStateChanged((user) => {
+// App State Check (Firebase Auth Observer - Google Login Only)
+auth.onAuthStateChanged(async (user) => {
     if (user) {
-        loginSuccess(user.displayName || "Student");
-        
+        await refreshUserProStatus();
+        loginSuccess(user.displayName || user.email || "Student");
+
         // ADMIN CHECK ⚙️
         if (user.email && user.email.toLowerCase() === ADMIN_EMAIL) {
             const adminTab = document.getElementById('tab-admin');
-            if(adminTab) adminTab.style.display = "flex";
+            if (adminTab) adminTab.style.display = "flex";
         }
     } else {
-        const savedUser = sessionStorage.getItem('techwaddo_user');
-        if (savedUser) {
-            loginSuccess(savedUser);
-        } else {
-            showLoginPage();
-        }
+        activeFirestorePro = false;
+        sessionStorage.removeItem('techwaddo_user');
+        const adminTab = document.getElementById('tab-admin');
+        if (adminTab) adminTab.style.display = "none";
+        showLoginPage();
     }
 });
 
@@ -336,6 +255,8 @@ function loginSuccess(username) {
 
 function showLoginPage() {
     document.getElementById('home-page').classList.remove('active');
+    document.getElementById('quiz-page').classList.remove('active');
+    document.getElementById('result-page').classList.remove('active');
     document.getElementById('login-page').classList.add('active');
 }
 
@@ -345,31 +266,125 @@ document.getElementById('google-login-btn').addEventListener('click', () => {
     });
 });
 
-document.getElementById('login-form').addEventListener('submit', (e) => { 
-    e.preventDefault(); 
-    const usernameValue = document.getElementById('username').value.trim();
-    const passwordValue = document.getElementById('password').value.trim();
-    if (passwordValue === "1234") {
-        sessionStorage.setItem('techwaddo_user', usernameValue); 
-        loginSuccess(usernameValue);
-    } else { 
-        alert("වැරදි මුරපදයක්! (නැවත උත්සාහ කරන්න)"); 
-    }
-});
-
 document.getElementById('logout-btn').addEventListener('click', () => {
-    auth.signOut().then(() => { 
-        sessionStorage.removeItem('techwaddo_user'); 
-        location.reload(); 
+    auth.signOut().then(() => {
+        sessionStorage.removeItem('techwaddo_user');
+        location.reload();
     });
 });
 
-document.getElementById('toggle-password').addEventListener('click', function() { 
-    const p = document.getElementById('password'); 
-    p.type = (p.type === 'password') ? 'text' : 'password'; 
-    this.classList.toggle('fa-eye'); 
-    this.classList.toggle('fa-eye-slash');
-});
+// ==========================================
+// 👑 MANUAL PRO & IDEAMART SUBSCRIPTION GATE
+// ==========================================
+function normalizeProKey(value) {
+    return String(value || "").trim().toLowerCase();
+}
+
+async function grantManualPro() {
+    const targetInput = document.getElementById("manual-pro-target");
+    const daysInput = document.getElementById("manual-pro-days");
+    const statusEl = document.getElementById("manual-pro-status");
+
+    const rawTarget = (targetInput ? targetInput.value : "").trim();
+    const days = Math.max(1, parseInt(daysInput ? daysInput.value : "30", 10) || 30);
+
+    if (!rawTarget) {
+        if (statusEl) statusEl.innerHTML = `<span style="color:#f87171;">කරුණාකර Student Email හෝ Firebase UID ඇතුළත් කරන්න.</span>`;
+        return;
+    }
+
+    const docKey = normalizeProKey(rawTarget);
+    const expiresAtMs = Date.now() + days * 24 * 60 * 60 * 1000;
+
+    try {
+        await db.collection("pro_users").doc(docKey).set({
+            target: rawTarget,
+            normalizedKey: docKey,
+            isPro: true,
+            daysGranted: days,
+            expiresAtMs: expiresAtMs,
+            grantedBy: ADMIN_EMAIL,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+
+        await refreshUserProStatus();
+
+        if (statusEl) {
+            const expDate = new Date(expiresAtMs).toLocaleDateString("si-LK");
+            statusEl.innerHTML = `<span style="color:#34d399;">✅ <strong>${tw_escapeHtml(rawTarget)}</strong> සඳහා දින ${days} ක Pro access ලබා දුන්නා (කල් ඉකුත් වීම: ${expDate}).</span>`;
+        }
+        if (targetInput) targetInput.value = "";
+    } catch (err) {
+        console.error("Grant manual Pro error:", err);
+        if (statusEl) statusEl.innerHTML = `<span style="color:#f87171;">❌ Firestore වෙත save කිරීමට නොහැකි වුණා (Firestore rules පරීක්ෂා කරන්න).</span>`;
+    }
+}
+
+async function refreshUserProStatus() {
+    activeFirestorePro = false;
+    if (!auth.currentUser) return false;
+
+    const keys = [
+        normalizeProKey(auth.currentUser.email),
+        normalizeProKey(auth.currentUser.uid)
+    ].filter(Boolean);
+
+    for (const key of keys) {
+        try {
+            const snap = await db.collection("pro_users").doc(key).get();
+            if (snap.exists) {
+                const data = snap.data() || {};
+                const notExpired = !data.expiresAtMs || Number(data.expiresAtMs) > Date.now();
+                if (data.isPro && notExpired) {
+                    activeFirestorePro = true;
+                    return true;
+                }
+            }
+        } catch (e) {
+            console.warn("Pro lookup skipped for key:", key, e);
+        }
+    }
+    return false;
+}
+
+function isTechwaddoPro() {
+    return Boolean(activeFirestorePro);
+}
+
+function getFreeMcqUsedCount() {
+    const uid = auth.currentUser ? auth.currentUser.uid : "anon";
+    return parseInt(localStorage.getItem(`techwaddo_free_mcq_${uid}`) || "0", 10) || 0;
+}
+
+function incrementFreeMcqUsed() {
+    if (isTechwaddoPro()) return;
+    const uid = auth.currentUser ? auth.currentUser.uid : "anon";
+    const next = getFreeMcqUsedCount() + 1;
+    localStorage.setItem(`techwaddo_free_mcq_${uid}`, String(next));
+}
+
+function openProUpgradeModal(reasonTitle, reasonDesc) {
+    const modal = document.getElementById("pro-upgrade-modal");
+    const titleEl = document.getElementById("pro-modal-title");
+    const descEl = document.getElementById("pro-modal-desc");
+
+    if (titleEl && reasonTitle) titleEl.innerText = reasonTitle;
+    if (descEl && reasonDesc) descEl.innerText = reasonDesc;
+    if (modal) modal.style.display = "flex";
+}
+
+function closeProUpgradeModal() {
+    const modal = document.getElementById("pro-upgrade-modal");
+    if (modal) modal.style.display = "none";
+}
+
+function startIdeaMartSubscription() {
+    if (IDEAMART_SUBSCRIBE_URL) {
+        window.open(IDEAMART_SUBSCRIBE_URL, "_blank", "noopener,noreferrer");
+    } else {
+        alert("IdeaMart subscription එක තවම approval/setup අදියරේ පවතී. දැනට Admin Panel හරහා Manual Pro access ලබා ගත හැක.");
+    }
+}
 
 // ==========================================
 // ➕ ADD MCQ TO DATABASE SYSTEM
@@ -377,7 +392,7 @@ document.getElementById('toggle-password').addEventListener('click', function() 
 function populateModalLessons() {
     const streamSelect = document.getElementById('mcq-stream');
     const lessonSelect = document.getElementById('mcq-lesson');
-    if(!streamSelect || !lessonSelect) return;
+    if (!streamSelect || !lessonSelect) return;
 
     const chosenStream = streamSelect.value;
     const lessonsObj = lessonsByStream[chosenStream] || {};
@@ -390,12 +405,12 @@ function populateModalLessons() {
 
 function showAddMcqModal() {
     const streamSelect = document.getElementById('mcq-stream');
-    if(streamSelect) {
+    if (streamSelect) {
         streamSelect.value = currentStream;
     }
     populateModalLessons();
     const modal = document.getElementById('add-mcq-modal');
-    if(modal) modal.style.display = "flex";
+    if (modal) modal.style.display = "flex";
 }
 
 function openAddMcqFromSidebar() {
@@ -405,12 +420,12 @@ function openAddMcqFromSidebar() {
 
 function closeAddMcqModal() {
     const modal = document.getElementById('add-mcq-modal');
-    if(modal) modal.style.display = "none";
+    if (modal) modal.style.display = "none";
 }
 
 async function submitNewMcq() {
     const user = auth.currentUser;
-    if(!user) return alert("ප්‍රශ්න යැවීමට කරුණාකර Google ගිණුම හරහා ලොග් වෙන්න!");
+    if (!user) return alert("ප්‍රශ්න යැවීමට කරුණාකර Google ගිණුම හරහා ලොග් වෙන්න!");
 
     const stream = document.getElementById('mcq-stream').value;
     const lessonId = document.getElementById('mcq-lesson').value;
@@ -421,7 +436,7 @@ async function submitNewMcq() {
     const o3 = document.getElementById('mcq-opt3').value.trim();
     const correct = document.getElementById('mcq-correct').value;
 
-    if(!q || !o0 || !o1 || !o2 || !o3) {
+    if (!q || !o0 || !o1 || !o2 || !o3) {
         return alert("කරුණාකර ප්‍රශ්නය සහ පිළිතුරු 4 ම සම්පූර්ණ කරන්න!");
     }
 
@@ -438,7 +453,7 @@ async function submitNewMcq() {
         });
         alert("ඔබේ ප්‍රශ්නය සාර්ථකව යැව්වා! Admin එය පරීක්ෂා කර පබ්ලිශ් කරනු ඇත.");
         closeAddMcqModal();
-        
+
         document.getElementById('mcq-q').value = "";
         document.getElementById('mcq-opt0').value = "";
         document.getElementById('mcq-opt1').value = "";
@@ -455,32 +470,32 @@ async function submitNewMcq() {
 // ==========================================
 async function loadAdminPanel() {
     const container = document.getElementById('admin-pending-container');
-    if(!container) return;
+    if (!container) return;
     container.innerHTML = "<p style='color:#007bff; text-align:center;'>🔄 පරීක්ෂා කරමින් පවතී...</p>";
-    
+
     try {
         const snapshot = await db.collection('pending_mcqs').orderBy('timestamp', 'asc').get();
         container.innerHTML = "";
-        
-        if(snapshot.empty) {
+
+        if (snapshot.empty) {
             container.innerHTML = "<p style='color:#9ca3af; text-align:center;'>මේ මොහොතේ අලුතින් ප්‍රශ්න කිසිවක් ලැබී නැත.</p>";
             return;
         }
-        
+
         snapshot.forEach(doc => {
             const data = doc.data();
             const div = document.createElement('div');
             div.style = "background:#1a2332; padding:15px; border-radius:10px; border:1px solid #374151;";
             div.innerHTML = `
-                <p style="color:#fbbf24; font-size:12px; margin-bottom:5px;"><strong>පාඩම:</strong> ${getLessonNameById(data.lessonId)}</p>
-                <p style="font-size:15px; margin-bottom:10px;"><strong>Q:</strong> ${data.question}</p>
+                <p style="color:#fbbf24; font-size:12px; margin-bottom:5px;"><strong>පාඩම:</strong> ${tw_escapeHtml(getLessonNameById(data.lessonId))}</p>
+                <p style="font-size:15px; margin-bottom:10px;"><strong>Q:</strong> ${tw_escapeHtml(data.question)}</p>
                 <ul style="list-style:none; padding:0; font-size:14px; margin-bottom:10px; color:#d1d5db;">
-                    <li style="margin-bottom:3px;">1. ${data.options[0]} ${data.correctOption == 0 ? "✅" : ""}</li>
-                    <li style="margin-bottom:3px;">2. ${data.options[1]} ${data.correctOption == 1 ? "✅" : ""}</li>
-                    <li style="margin-bottom:3px;">3. ${data.options[2]} ${data.correctOption == 2 ? "✅" : ""}</li>
-                    <li>4. ${data.options[3]} ${data.correctOption == 3 ? "✅" : ""}</li>
+                    <li style="margin-bottom:3px;">1. ${tw_escapeHtml(data.options[0])} ${data.correctOption == 0 ? "✅" : ""}</li>
+                    <li style="margin-bottom:3px;">2. ${tw_escapeHtml(data.options[1])} ${data.correctOption == 1 ? "✅" : ""}</li>
+                    <li style="margin-bottom:3px;">3. ${tw_escapeHtml(data.options[2])} ${data.correctOption == 2 ? "✅" : ""}</li>
+                    <li>4. ${tw_escapeHtml(data.options[3])} ${data.correctOption == 3 ? "✅" : ""}</li>
                 </ul>
-                <p style="font-size:11px; color:#9ca3af; margin-bottom:15px;">යැව්වේ: ${data.author} (${data.email})</p>
+                <p style="font-size:11px; color:#9ca3af; margin-bottom:15px;">යැව්වේ: ${tw_escapeHtml(data.author)} (${tw_escapeHtml(data.email)})</p>
                 <div style="display:flex; gap:10px;">
                     <button onclick="approveMcq('${doc.id}')" style="padding:8px 15px; background:#28a745; color:white; border:none; border-radius:5px; cursor:pointer; width:100%;">Approve ✅</button>
                     <button onclick="rejectMcq('${doc.id}')" style="padding:8px 15px; background:#dc3545; color:white; border:none; border-radius:5px; cursor:pointer; width:100%;">Reject ❌</button>
@@ -498,26 +513,29 @@ async function approveMcq(docId) {
     try {
         const docRef = db.collection('pending_mcqs').doc(docId);
         const docSnap = await docRef.get();
-        if(docSnap.exists) {
+        if (docSnap.exists) {
             const data = docSnap.data();
             await db.collection('approved_mcqs').add(data);
             await docRef.delete();
-            
+
             alert("ප්‍රශ්නය සාර්ථකව පබ්ලිශ් කළා!");
-            loadAdminPanel(); 
-            
-            if(!questionsDatabase[data.lessonId]) questionsDatabase[data.lessonId] = [];
+            loadAdminPanel();
+
+            if (!questionsDatabase[data.lessonId]) questionsDatabase[data.lessonId] = [];
             questionsDatabase[data.lessonId].push({
                 q: data.question,
                 options: data.options,
-                correct: parseInt(data.correctOption)
+                correct: parseInt(data.correctOption, 10)
             });
         }
-    } catch(e) { alert("දෝෂයක්! Approve කිරීමට නොහැක."); console.error(e); }
+    } catch (e) {
+        alert("දෝෂයක්! Approve කිරීමට නොහැක.");
+        console.error(e);
+    }
 }
 
 async function rejectMcq(docId) {
-    if(confirm("මෙම ප්‍රශ්නය ප්‍රතික්ෂේප කර මකා දැමීමට අවශ්‍ය බව විශ්වාසද?")) {
+    if (confirm("මෙම ප්‍රශ්නය ප්‍රතික්ෂේප කර මකා දැමීමට අවශ්‍ය බව විශ්වාසද?")) {
         await db.collection('pending_mcqs').doc(docId).delete();
         loadAdminPanel();
     }
@@ -530,13 +548,11 @@ function switchStream(streamName) {
     currentStream = streamName;
     currentSelectedSubject = "ALL";
 
-    // Update stream tab active state
     ["SFT", "ET", "ICT"].forEach(s => {
         const btn = document.getElementById(`stream-${s}`);
         if (btn) btn.classList.toggle("active", s === streamName);
     });
 
-    // Update section titles dynamically
     const syllabusTitle = document.getElementById("syllabus-section-title");
     const papersTitle = document.getElementById("papers-section-title");
     if (syllabusTitle) syllabusTitle.innerHTML = `<i class="fas fa-book-bookmark"></i> ${streamName} විෂය නිර්දේශයේ පාඩම්`;
@@ -567,44 +583,33 @@ function switchView(viewType) {
     const sSection = document.getElementById('section-syllabus');
     const pSection = document.getElementById('section-papers');
     const aSection = document.getElementById('section-admin');
-    const lSection = document.getElementById('section-leaderboard');
     const fBar = document.getElementById('subject-filter-bar');
-    
+
     document.querySelectorAll('.side-nav-btn').forEach(b => b.classList.remove('active'));
     const activeTab = document.getElementById(`tab-${viewType}`);
-    if(activeTab) activeTab.classList.add('active');
-    
+    if (activeTab) activeTab.classList.add('active');
+
     sSection.style.display = "none";
     pSection.style.display = "none";
-    if(aSection) aSection.style.display = "none";
-    if(lSection) lSection.style.display = "none";
+    if (aSection) aSection.style.display = "none";
     fBar.style.display = "none";
 
-    if (viewType === 'all') { 
-        if(lSection) lSection.style.display = "block";
-        sSection.style.display = "block"; 
-        pSection.style.display = "block"; 
-        fBar.style.display = "flex"; 
-        if (typeof loadWeeklyLeaderboard === "function") loadWeeklyLeaderboard();
-    }
-    else if (viewType === 'leaderboard') {
-        if(lSection) lSection.style.display = "block";
-        if (typeof loadWeeklyLeaderboard === "function") loadWeeklyLeaderboard();
-    }
-    else if (viewType === 'syllabus') { 
-        sSection.style.display = "block"; 
-        fBar.style.display = "flex"; 
-    }
-    else if (viewType === 'papers') { 
-        pSection.style.display = "block"; 
-    }
-    else if (viewType === 'admin') {
-        if(aSection) aSection.style.display = "block";
+    if (viewType === 'all') {
+        sSection.style.display = "block";
+        pSection.style.display = "block";
+        fBar.style.display = "flex";
+    } else if (viewType === 'syllabus') {
+        sSection.style.display = "block";
+        fBar.style.display = "flex";
+    } else if (viewType === 'papers') {
+        pSection.style.display = "block";
+    } else if (viewType === 'admin') {
+        if (aSection) aSection.style.display = "block";
         loadAdminPanel();
     }
-    
+
     generateDashboard();
-    if(viewType === 'papers' || viewType === 'all') fetchPapers();
+    if (viewType === 'papers' || viewType === 'all') fetchPapers();
 }
 
 function selectSideView(viewType) {
@@ -612,53 +617,67 @@ function selectSideView(viewType) {
     closeSidebar();
 }
 
-function filterSubject(sub, clickedBtn) { 
-    currentSelectedSubject = sub; 
+function openLeaderboardFromSidebar() {
+    closeSidebar();
+    openLeaderboardDrawer();
+}
+
+function filterSubject(sub, clickedBtn) {
+    currentSelectedSubject = sub;
     document.querySelectorAll('.sub-filter-btn').forEach(btn => btn.classList.remove('active'));
-    if(clickedBtn) clickedBtn.classList.add('active');
-    generateDashboard(); 
+    if (clickedBtn) clickedBtn.classList.add('active');
+    generateDashboard();
 }
 
 function generateDashboard() {
-    const lContainer = document.getElementById('lessons-container'); 
-    if(!lContainer) return;
+    const lContainer = document.getElementById('lessons-container');
+    if (!lContainer) return;
     lContainer.innerHTML = "";
 
     const currentLessonsObj = lessonsByStream[currentStream] || {};
-    
+
     Object.keys(currentLessonsObj).forEach(key => {
         if (currentSelectedSubject !== "ALL" && currentLessonsObj[key].subject !== currentSelectedSubject) return;
-        const div = document.createElement('div'); 
+        const div = document.createElement('div');
         div.className = 'lesson-box';
         div.innerHTML = `<span class="box-emoji">${currentLessonsObj[key].emoji}</span><h3>${currentLessonsObj[key].name}</h3>`;
-        div.onclick = () => startQuiz(key, 'syllabus'); 
+        div.onclick = () => startQuiz(key, 'syllabus');
         lContainer.appendChild(div);
     });
 }
 
 // ==========================================
-// --- API FETCHING & PAPER RENDERING ---
+// --- API FETCHING & PAPER RENDERING (PRO GATE) ---
 // ==========================================
 async function fetchPapers() {
     const pContainer = document.getElementById('papers-container');
-    if(!pContainer) return;
+    if (!pContainer) return;
     const searchInput = document.getElementById('paper-search-input');
     const query = searchInput ? searchInput.value.trim().toLowerCase() : "";
 
-    pContainer.innerHTML = ""; 
+    pContainer.innerHTML = "";
     const streamPapers = papersByStream[currentStream] || [];
 
     streamPapers.forEach(p => {
-        if(query === "" || p.title.toLowerCase().includes(query)) {
-            const div = document.createElement('div'); 
+        if (query === "" || p.title.toLowerCase().includes(query)) {
+            const div = document.createElement('div');
             div.className = 'lesson-box';
             div.innerHTML = `<span class="box-emoji">${p.emoji}</span><h3>${p.title}</h3>`;
-            div.onclick = () => startQuiz(p.id, 'paper'); 
+            div.onclick = () => {
+                if (!isTechwaddoPro()) {
+                    openProUpgradeModal(
+                        "Past Papers Download — Pro Only",
+                        "Past papers බාගත කිරීමට සහ කියවීමට IdeaMart Pro subscription එක අවශ්‍ය වේ."
+                    );
+                    return;
+                }
+                startQuiz(p.id, 'paper');
+            };
             pContainer.appendChild(div);
         }
     });
 
-    if (query.length >= 3) { 
+    if (query.length >= 3) {
         pContainer.innerHTML += `<div id="api-loading" style="text-align:center; width:100%; color:#007bff; margin-top:20px;">🔄 "${query}" සඳහා API එකෙන් සොයමින්...</div>`;
         try {
             const response = await fetch(`https://pastpaperapi.dileepatechyt.workers.dev/search?q=${encodeURIComponent(query)}`);
@@ -669,22 +688,27 @@ async function fetchPapers() {
 
             if (papersArray.length > 0) {
                 papersArray.forEach(p => {
-                    const div = document.createElement('div'); 
+                    const div = document.createElement('div');
                     div.className = 'lesson-box';
                     const paperTitle = p.title || p.name || `${currentStream} Past Paper`;
                     const paperUrl = p.url || p.link || "";
 
                     div.innerHTML = `
                         <div style="font-size: 10px; background: #1a2332; display: inline-block; padding: 3px 8px; border-radius: 4px; color: #9ca3af; margin-bottom: 5px; font-weight: bold;">WIKI PAPER</div>
-                        <h3 style="font-size: 15px; margin-bottom: 15px;">${paperTitle}</h3>
-                        <button onclick="downloadPaper('${paperUrl}', this)" class="btn-primary" style="border: none; cursor: pointer; display:inline-block; padding: 10px 15px; font-size: 14px; background:#001f3f; color:#fff; border-radius:8px; width:100%; text-align:center; border: 1px solid #004080;">
+                        <h3 style="font-size: 15px; margin-bottom: 15px;">${tw_escapeHtml(paperTitle)}</h3>
+                        <button type="button" class="btn-primary" style="border: none; cursor: pointer; display:inline-block; padding: 10px 15px; font-size: 14px; background:#001f3f; color:#fff; border-radius:8px; width:100%; text-align:center; border: 1px solid #004080;">
                             💻 ඇප් එක තුළින්ම කියවන්න
                         </button>
                     `;
+                    const btn = div.querySelector("button");
+                    btn.onclick = (ev) => {
+                        ev.stopPropagation();
+                        downloadPaper(paperUrl, btn);
+                    };
                     pContainer.appendChild(div);
                 });
             } else {
-                 pContainer.innerHTML += `<p style='text-align:center; width:100%; color:#9ca3af; margin-top:15px;'>මෙම නමින් ප්‍රශ්න පත්‍ර හමුවුණේ නැත.</p>`;
+                pContainer.innerHTML += `<p style='text-align:center; width:100%; color:#9ca3af; margin-top:15px;'>මෙම නමින් ප්‍රශ්න පත්‍ර හමුවුණේ නැත.</p>`;
             }
         } catch (e) {
             const loadingMsg = document.getElementById('api-loading');
@@ -695,6 +719,14 @@ async function fetchPapers() {
 }
 
 async function downloadPaper(originalUrl, btnElement) {
+    if (!isTechwaddoPro()) {
+        openProUpgradeModal(
+            "Past Papers Download — Pro Only",
+            "Past papers බාගත කිරීමට IdeaMart Pro subscription එක අවශ්‍ය වේ."
+        );
+        return;
+    }
+
     const originalText = btnElement.innerHTML;
     btnElement.innerHTML = "⏳ කරුණාකර රැඳී සිටින්න...";
     btnElement.style.pointerEvents = "none";
@@ -706,8 +738,12 @@ async function downloadPaper(originalUrl, btnElement) {
             const linkKeys = Object.keys(data.links);
             if (linkKeys.length > 0) {
                 window.open(data.links[linkKeys[0]], '_blank');
-            } else { alert("PDF ලින්ක් එක සොයාගැනීමට නොහැකි විය!"); }
-        } else { alert("API එකෙන් නිවැරදි දත්ත ලැබුණේ නැත!"); }
+            } else {
+                alert("PDF ලින්ක් එක සොයාගැනීමට නොහැකි විය!");
+            }
+        } else {
+            alert("API එකෙන් නිවැරදි දත්ත ලැබුණේ නැත!");
+        }
     } catch (e) {
         alert("බාගත කිරීමේදී දෝෂයක්! අන්තර්ජාල සම්බන්ධතාවය පරීක්ෂා කරන්න.");
     } finally {
@@ -718,13 +754,21 @@ async function downloadPaper(originalUrl, btnElement) {
 }
 
 // ==========================================
-// --- DYNAMIC QUIZ ENGINE ---
+// --- DYNAMIC QUIZ ENGINE (10 FREE MCQS LIMIT) ---
 // ==========================================
 function startQuiz(id, type) {
-    currentLesson = id; 
-    currentQuestionIndex = 0; 
+    if (!isTechwaddoPro() && getFreeMcqUsedCount() >= FREE_MCQ_LIMIT) {
+        openProUpgradeModal(
+            "Free MCQs 10 සීමාව අවසන්!",
+            "ඔබට නොමිලේ MCQ 10ක් සම්පූර්ණ කිරීමට හැකි වුණා. තවත් MCQs කිරීමට IdeaMart Pro ලබා ගන්න."
+        );
+        return;
+    }
+
+    currentLesson = id;
+    currentQuestionIndex = 0;
     score = 0;
-    
+
     const quizTitleEl = document.getElementById('quiz-title');
     if (quizTitleEl) {
         if (type === 'syllabus') {
@@ -752,10 +796,21 @@ function startQuiz(id, type) {
 }
 
 function loadQuestion() {
-    clearInterval(timerInterval); 
-    timeLeft = 120; 
+    if (!isTechwaddoPro() && getFreeMcqUsedCount() >= FREE_MCQ_LIMIT) {
+        clearInterval(timerInterval);
+        document.getElementById('quiz-page').classList.remove('active');
+        document.getElementById('home-page').classList.add('active');
+        openProUpgradeModal(
+            "Free MCQs 10 සීමාව අවසන්!",
+            "ඔබට නොමිලේ MCQ 10ක් සම්පූර්ණ කිරීමට හැකි වුණා. තවත් MCQs කිරීමට IdeaMart Pro ලබා ගන්න."
+        );
+        return;
+    }
+
+    clearInterval(timerInterval);
+    timeLeft = 120;
     document.getElementById('time-sec').innerText = timeLeft;
-    document.getElementById('next-btn').style.display = 'none'; 
+    document.getElementById('next-btn').style.display = 'none';
 
     const qPage = document.getElementById('quiz-page');
     if (qPage) qPage.scrollTop = 0;
@@ -763,40 +818,68 @@ function loadQuestion() {
 
     const currentQ = activeQuestionsList[currentQuestionIndex];
     document.getElementById('question-text').innerText = `(${currentQuestionIndex + 1}/${activeQuestionsList.length}) ${currentQ.q}`;
-    
-    const container = document.getElementById('options-container'); 
+
+    const container = document.getElementById('options-container');
     container.innerHTML = "";
-    
+
     currentQ.options.forEach((opt, idx) => {
-        const btn = document.createElement('button'); 
-        btn.className = 'option-btn'; 
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
         btn.innerText = opt;
-        
+
         btn.onclick = (e) => {
             if (e) e.preventDefault();
-            clearInterval(timerInterval); 
+            clearInterval(timerInterval);
             document.querySelectorAll('.option-btn').forEach(b => b.style.pointerEvents = 'none');
-            
-            if(idx === currentQ.correct) { 
-                btn.classList.add('correct'); 
-                score++; 
-            } else { 
-                btn.classList.add('wrong'); 
+
+            const isCorrect = idx === currentQ.correct;
+            if (isCorrect) {
+                btn.classList.add('correct');
+                score++;
+            } else {
+                btn.classList.add('wrong');
                 container.children[currentQ.correct].classList.add('correct');
-            } 
-            document.getElementById('next-btn').style.display = 'block'; 
+            }
+
+            const qKey = `${currentLesson}_${currentQuestionIndex}_${currentQ.q.slice(0, 40)}`;
+            recordWeeklyMcqAnswer(isCorrect, qKey);
+            incrementFreeMcqUsed();
+
+            if (!isTechwaddoPro() && getFreeMcqUsedCount() >= FREE_MCQ_LIMIT) {
+                setTimeout(() => {
+                    document.getElementById('quiz-page').classList.remove('active');
+                    document.getElementById('home-page').classList.add('active');
+                    openProUpgradeModal(
+                        "Free MCQs 10 සීමාව අවසන්!",
+                        "ඔබ නොමිලේ MCQ 10ක් සම්පූර්ණ කර ඇත. තවත් MCQs කිරීමට IdeaMart Pro සක්‍රීය කරන්න."
+                    );
+                }, 650);
+                return;
+            }
+
+            document.getElementById('next-btn').style.display = 'block';
         };
         container.appendChild(btn);
     });
-    
-    timerInterval = setInterval(() => { 
-        timeLeft--; 
-        document.getElementById('time-sec').innerText = timeLeft; 
-        if(timeLeft <= 0) {
+
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        document.getElementById('time-sec').innerText = timeLeft;
+        if (timeLeft <= 0) {
             clearInterval(timerInterval);
             document.querySelectorAll('.option-btn').forEach(b => b.style.pointerEvents = 'none');
-            container.children[currentQ.correct].classList.add('correct'); 
-            document.getElementById('next-btn').style.display = 'block'; 
+            container.children[currentQ.correct].classList.add('correct');
+            incrementFreeMcqUsed();
+            if (!isTechwaddoPro() && getFreeMcqUsedCount() >= FREE_MCQ_LIMIT) {
+                document.getElementById('quiz-page').classList.remove('active');
+                document.getElementById('home-page').classList.add('active');
+                openProUpgradeModal(
+                    "Free MCQs 10 සීමාව අවසන්!",
+                    "ඔබ නොමිලේ MCQ 10ක් සම්පූර්ණ කර ඇත. තවත් MCQs කිරීමට IdeaMart Pro සක්‍රීය කරන්න."
+                );
+                return;
+            }
+            document.getElementById('next-btn').style.display = 'block';
         }
     }, 1000);
 }
@@ -807,23 +890,25 @@ document.getElementById('quit-quiz-btn').onclick = () => {
     document.getElementById('home-page').classList.add('active');
 };
 
-document.getElementById('next-btn').onclick = () => { 
+document.getElementById('next-btn').onclick = () => {
     currentQuestionIndex++;
-    if(currentQuestionIndex < activeQuestionsList.length) {
+    if (currentQuestionIndex < activeQuestionsList.length) {
         loadQuestion();
     } else {
-        document.getElementById('quiz-page').classList.remove('active'); 
-        document.getElementById('result-page').classList.add('active'); 
-        document.getElementById('result-text').innerText = `ඔබේ ලකුණු සංඛ්‍යාව: ${activeQuestionsList.length} න් ${score} කි!`; 
+        document.getElementById('quiz-page').classList.remove('active');
+        document.getElementById('result-page').classList.add('active');
+        document.getElementById('result-text').innerText = `ඔබේ ලකුණු සංඛ්‍යාව: ${activeQuestionsList.length} න් ${score} කි!`;
     }
 };
 
-document.getElementById('back-home-btn').onclick = () => { 
-    document.getElementById('result-page').classList.remove('active'); 
-    document.getElementById('home-page').classList.add('active'); 
+document.getElementById('back-home-btn').onclick = () => {
+    document.getElementById('result-page').classList.remove('active');
+    document.getElementById('home-page').classList.add('active');
 };
 
-// --- SIDEBAR & COUNTDOWN ---
+// ==========================================
+// --- SIDEBAR, LEADERBOARD DRAWER & COUNTDOWN ---
+// ==========================================
 function openSidebar() {
     document.getElementById('sidebar').classList.add('open');
     document.getElementById('sidebar-overlay').classList.add('open');
@@ -834,6 +919,27 @@ function closeSidebar() {
     document.getElementById('sidebar-overlay').classList.remove('open');
 }
 
+function openLeaderboardDrawer() {
+    const drawer = document.getElementById("leaderboard-drawer");
+    const overlay = document.getElementById("leaderboard-overlay");
+    if (drawer) {
+        drawer.classList.add("open");
+        drawer.setAttribute("aria-hidden", "false");
+    }
+    if (overlay) overlay.classList.add("open");
+    if (typeof loadWeeklyLeaderboard === "function") loadWeeklyLeaderboard();
+}
+
+function closeLeaderboardDrawer() {
+    const drawer = document.getElementById("leaderboard-drawer");
+    const overlay = document.getElementById("leaderboard-overlay");
+    if (drawer) {
+        drawer.classList.remove("open");
+        drawer.setAttribute("aria-hidden", "true");
+    }
+    if (overlay) overlay.classList.remove("open");
+}
+
 document.getElementById('menu-btn').onclick = openSidebar;
 document.getElementById('close-btn').onclick = closeSidebar;
 document.getElementById('sidebar-overlay').onclick = closeSidebar;
@@ -841,9 +947,9 @@ document.getElementById('sidebar-overlay').onclick = closeSidebar;
 function updateCountdown() {
     const diff = new Date("August 1, 2027").getTime() - new Date().getTime();
     const el = document.getElementById("days-count");
-    if(el) el.innerText = Math.max(0, Math.floor(diff / (1000 * 60 * 60 * 24)));
+    if (el) el.innerText = Math.max(0, Math.floor(diff / (1000 * 60 * 60 * 24)));
 }
-setInterval(updateCountdown, 1000); 
+setInterval(updateCountdown, 1000);
 updateCountdown();
 
 // ==========================================
@@ -875,9 +981,7 @@ function toggleTheme() {
     applyTheme(nextTheme);
 }
 
-// Initialize saved theme on startup
 applyTheme(localStorage.getItem('techwaddo_theme') || 'dark');
-
 
 // ==========================================
 // 🏆 WEEKLY LEADERBOARD SYSTEM (WEEKLY + STREAM + RANK)
@@ -902,14 +1006,6 @@ function tw_getStudentIdentity() {
             userId: u.uid,
             name: u.displayName || (u.email ? u.email.split("@")[0] : "Student"),
             email: u.email || ""
-        };
-    }
-    const savedName = (sessionStorage.getItem("techwaddo_user") || "").trim();
-    if (savedName) {
-        return {
-            userId: "guest_" + savedName.toLowerCase().replace(/[^a-z0-9]/g, "_").slice(0, 24),
-            name: savedName,
-            email: ""
         };
     }
     return null;
@@ -1137,17 +1233,6 @@ async function loadWeeklyLeaderboard() {
         container.appendChild(row);
     });
 }
-
-document.addEventListener("click", function (e) {
-    const btn = e.target.closest && e.target.closest(".option-btn");
-    if (!btn || btn.dataset.twLbRecorded) return;
-    btn.dataset.twLbRecorded = "1";
-
-    const isCorrect = btn.classList.contains("correct");
-    const qTextEl = document.getElementById("question-text");
-    const qKey = qTextEl ? qTextEl.innerText.slice(0, 60) : "";
-    recordWeeklyMcqAnswer(isCorrect, qKey);
-});
 
 window.addEventListener("load", function () {
     setTimeout(function () {

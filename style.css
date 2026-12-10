@@ -28,7 +28,7 @@ body {
     min-height: 100vh;
 }
 
-/* Page Transitions - Only active page is rendered in layout flow */
+/* Page Transitions */
 .page {
     display: none;
     width: 100%;
@@ -94,7 +94,7 @@ body {
 .user-profile {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     color: #fff;
     font-weight: 600;
 }
@@ -235,11 +235,25 @@ body {
     color: #ff6b6b;
 }
 
+.admin-manual-pro-card {
+    background: rgba(99, 102, 241, 0.08);
+    border: 1px solid rgba(129, 140, 248, 0.3);
+    padding: 15px;
+    border-radius: 14px;
+    margin-bottom: 16px;
+}
+
+.manual-pro-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
 .admin-pending-list {
     display: flex;
     flex-direction: column;
     gap: 15px;
-    margin-top: 15px;
+    margin-top: 10px;
 }
 
 /* Lessons Grid */
@@ -355,9 +369,10 @@ body {
 }
 
 .modal-sub {
-    font-size: 12px;
+    font-size: 12.5px;
     color: #9ca3af;
     margin-bottom: 14px;
+    line-height: 1.5;
 }
 
 .modal-label {
@@ -404,6 +419,58 @@ body {
     border-radius: 8px;
     cursor: pointer;
     font-weight: 600;
+}
+
+/* IdeaMart Pro Modal */
+.pro-modal-card {
+    max-width: 440px;
+    text-align: center;
+}
+
+.pro-badge {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #f59e0b, #ea580c);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.pro-benefits-list {
+    list-style: none;
+    text-align: left;
+    margin: 14px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13.5px;
+}
+
+.pro-plan-box {
+    background: rgba(99, 102, 241, 0.12);
+    border: 1px solid rgba(129, 140, 248, 0.35);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 14px;
+}
+
+.pro-price {
+    font-weight: 800;
+    font-size: 15px;
+}
+
+.pro-note {
+    font-size: 12px;
+    opacity: 0.85;
+    margin-top: 4px;
+    line-height: 1.45;
+}
+
+.pro-cta-btn {
+    background: linear-gradient(135deg, #7c3aed, #4f46e5) !important;
+    flex: 1;
 }
 
 /* Login Card */
@@ -462,7 +529,6 @@ body {
     font-size: 15px;
     font-weight: 700;
     transition: 0.3s;
-    margin-bottom: 20px;
 }
 
 .google-btn:hover {
@@ -471,63 +537,6 @@ body {
 
 .google-icon-wrapper img {
     width: 24px;
-}
-
-.divider {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 20px 0;
-}
-
-.divider::before,
-.divider::after {
-    content: "";
-    flex: 1;
-    height: 1px;
-    background: rgba(255, 255, 255, 0.15);
-}
-
-.divider span {
-    color: #94a3b8;
-    font-size: 13px;
-}
-
-.input-group {
-    position: relative;
-    margin-bottom: 18px;
-}
-
-.input-group input {
-    width: 100%;
-    height: 54px;
-    border: none;
-    outline: none;
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.08);
-    color: #fff;
-    padding-left: 50px;
-    padding-right: 45px;
-    font-size: 15px;
-}
-
-.input-group input::placeholder {
-    color: #94a3b8;
-}
-
-.input-icon {
-    position: absolute;
-    left: 18px;
-    top: 17px;
-    color: #94a3b8;
-}
-
-#toggle-password {
-    position: absolute;
-    right: 18px;
-    top: 18px;
-    color: #94a3b8;
-    cursor: pointer;
 }
 
 .btn-primary {
@@ -546,30 +555,6 @@ body {
 
 .btn-primary:hover {
     transform: translateY(-2px);
-}
-
-.login-options {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-}
-
-.remember-me {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: #cbd5e1;
-    font-size: 14px;
-}
-
-.forgot-link {
-    color: #818cf8;
-    text-decoration: none;
-}
-
-.forgot-link:hover {
-    color: #fff;
 }
 
 /* Quiz & Results */
@@ -841,10 +826,43 @@ body {
     color: #fff;
 }
 
+/* Trophy Icon & Leaderboard Slide-in Side Drawer */
+.trophy-nav-btn {
+    color: #fbbf24 !important;
+}
+
+.leaderboard-drawer {
+    position: fixed;
+    top: 0;
+    right: -420px;
+    width: 400px;
+    max-width: 92vw;
+    height: 100%;
+    background: #0c0e24;
+    border-left: 1px solid var(--border-color);
+    z-index: 260;
+    padding: 20px 18px;
+    overflow-y: auto;
+    transition: right 0.32s ease;
+    box-shadow: -12px 0 32px rgba(0, 0, 0, 0.45);
+}
+
+.leaderboard-drawer.open {
+    right: 0;
+}
+
+.leaderboard-drawer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
 /* Mobile Responsive */
 @media (max-width: 768px) {
     .navbar {
-        padding: 0 14px;
+        padding: 0 12px;
         height: 64px;
     }
 
@@ -899,7 +917,6 @@ body {
         align-items: flex-start;
     }
 }
-
 
 /* ==========================================
    ☀️ LIGHT MODE THEME & TOGGLE BUTTONS
@@ -967,6 +984,10 @@ body.light-mode .theme-toggle-btn {
 
 body.light-mode .theme-toggle-btn {
     color: #4f46e5;
+}
+
+body.light-mode .trophy-nav-btn {
+    color: #d97706 !important;
 }
 
 body.light-mode .user-profile {
@@ -1039,9 +1060,10 @@ body.light-mode #paper-search-input {
     color: #0f172a;
 }
 
-body.light-mode .sidebar {
+body.light-mode .sidebar,
+body.light-mode .leaderboard-drawer {
     background: #ffffff;
-    border-right: 1px solid rgba(15, 23, 42, 0.1);
+    border-color: rgba(15, 23, 42, 0.12);
 }
 
 body.light-mode .close-btn,
@@ -1090,8 +1112,7 @@ body.light-mode .result-card h2 {
 }
 
 body.light-mode .tagline,
-body.light-mode #result-text,
-body.light-mode .remember-me {
+body.light-mode #result-text {
     color: #475569;
 }
 
@@ -1112,11 +1133,6 @@ body.light-mode .quit-btn {
     border-color: rgba(15, 23, 42, 0.15);
 }
 
-body.light-mode .input-group input {
-    background: #f1f5f9;
-    color: #0f172a;
-}
-
 body.light-mode .google-btn {
     border: 1px solid rgba(15, 23, 42, 0.14);
 }
@@ -1133,19 +1149,9 @@ body.light-mode .modal-input {
     border-color: rgba(15, 23, 42, 0.16);
 }
 
-
 /* ==========================================
    🏆 WEEKLY LEADERBOARD STYLES
    ========================================== */
-.leaderboard-header-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 14px;
-}
-
 .leaderboard-week-label {
     font-size: 13px;
     color: var(--text-muted);
@@ -1332,4 +1338,112 @@ body.light-mode .lb-rank-badge {
 
 body.light-mode .lb-score {
     color: #059669;
+}
+/* ==========================================
+   👑 MANUAL PRO & IDEAMART MODAL + DRAWER
+   ========================================== */
+.admin-manual-pro-card {
+    background: rgba(99, 102, 241, 0.08);
+    border: 1px solid rgba(129, 140, 248, 0.3);
+    padding: 15px;
+    border-radius: 14px;
+    margin-bottom: 16px;
+}
+
+.manual-pro-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.pro-modal-card {
+    max-width: 440px;
+    text-align: center;
+}
+
+.pro-badge {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #f59e0b, #ea580c);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.pro-benefits-list {
+    list-style: none;
+    text-align: left;
+    margin: 14px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13.5px;
+}
+
+.pro-plan-box {
+    background: rgba(99, 102, 241, 0.12);
+    border: 1px solid rgba(129, 140, 248, 0.35);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 14px;
+}
+
+.pro-price {
+    font-weight: 800;
+    font-size: 15px;
+}
+
+.pro-note {
+    font-size: 12px;
+    opacity: 0.85;
+    margin-top: 4px;
+    line-height: 1.45;
+}
+
+.pro-cta-btn {
+    background: linear-gradient(135deg, #7c3aed, #4f46e5) !important;
+    flex: 1;
+}
+
+.trophy-nav-btn {
+    color: #fbbf24 !important;
+}
+
+.leaderboard-drawer {
+    position: fixed;
+    top: 0;
+    right: -420px;
+    width: 400px;
+    max-width: 92vw;
+    height: 100%;
+    background: #0c0e24;
+    border-left: 1px solid var(--border-color);
+    z-index: 260;
+    padding: 20px 18px;
+    overflow-y: auto;
+    transition: right 0.32s ease;
+    box-shadow: -12px 0 32px rgba(0, 0, 0, 0.45);
+}
+
+.leaderboard-drawer.open {
+    right: 0;
+}
+
+.leaderboard-drawer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+body.light-mode .leaderboard-drawer {
+    background: #ffffff;
+    border-left: 1px solid rgba(15, 23, 42, 0.12);
+}
+
+body.light-mode .trophy-nav-btn {
+    color: #d97706 !important;
 }
