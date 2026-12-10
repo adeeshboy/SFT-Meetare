@@ -1239,3 +1239,120 @@ window.addEventListener("load", function () {
         if (typeof loadWeeklyLeaderboard === "function") loadWeeklyLeaderboard();
     }, 600);
 });
+let currentAuthMode = "login";
+
+function setAuthMode(mode) {
+    currentAuthMode = mode;
+    const isSignup = mode === "signup";
+    const loginBtn = document.getElementById("auth-mode-login");
+    const signupBtn = document.getElementById("auth-mode-signup");
+    const nameInput = document.getElementById("auth-name-input");
+    const submitBtn = document.getElementById("email-auth-submit-btn");
+    const feedbackEl = document.getElementById("auth-feedback-msg");
+
+    if (loginBtn) loginBtn.classList.toggle("active", !isSignup);
+    if (signupBtn) signupBtn.classList.toggle("active", isSignup);
+    if (nameInput) nameInput.style.display = isSignup ? "block" : "none";
+    if (submitBtn) submitBtn.textContent = isSignup ? "Create Account" : "Sign In with Email";
+    if (feedbackEl) {
+        feedbackEl.style.display = "none";
+        feedbackEl.textContent = "";
+    }
+}
+
+function showAuthFeedback(message) {
+    const feedbackEl = document.getElementById("auth-feedback-msg");
+    if (!feedbackEl) return;
+    feedbackEl.textContent = message;
+    feedbackEl.style.display = "block";
+}
+
+function getFriendlyAuthError(err) {
+    const code = (err && err.code) || "";
+    switch (code) {
+        case "auth/invalid-email":
+            return "Email address එක හරි නැහැ.";
+        case "auth/user-not-found":
+        case "auth/wrong-password":
+        case "auth/invalid-credential":
+            return "Email හෝ Password වැරදියි.";
+        case "auth/email-already-in-use":
+            return "මේ Email එකෙන් දැනටමත් account එකක් තියෙනවා. Sign In tab එකෙන් log වෙන්න.";
+        case "auth/weak-password":
+            return "Password එක අඩුම තරමේ අකුරු 6ක්වත් තියෙන්න ඕනේ.";
+        default:
+            return (err && err.message) || "Login වීමේදී ගැටලුවක් ඇති වුණා.";
+    }
+}
+
+async function handleEmailAuthSubmit(event) {
+    event.preventDefault();
+    if (typeof firebase === "undefined" || !firebase.auth) {
+        showAuthFeedback("Firebase Auth load වී නැහැ.");
+        return;
+    }
+
+    const emailEl = document.getElementById("auth-email-input");
+    const passEl = document.getElementById("auth-password-input");
+    const nameEl = document.getElementById("auth-name-input");
+    const submitBtn = document.getElementById("email-auth-submit-btn");
+    const feedbackEl = document.getElementById("auth-feedback-msg");
+
+    const email = (emailEl && emailEl.value.trim()) || "";
+    const password = (passEl && passEl.value) || "";
+    const fullName = (nameEl && nameEl.value.trim()) || "";
+
+    if (!email || !password) {
+        showAuthFeedback("Email සහ Password ඇතුළත් කරන්න.");
+        return;
+    }
+
+    if (feedbackEl) feedbackEl.style.display = "none";
+    if (submitBtn) submitBtn.disabled = true;
+
+    try {
+        const auth = firebase.auth();
+        if (currentAuthMode === "signup") {
+            const cred = await auth.createUserWithEmailAndPassword(email, password);
+            const fallbackName = fullName || email.split("@")[0];
+            if (cred.user && fallbackName) {
+                await cred.user.updateProfile({ displayName: fallbackName });
+            }
+            if (typeof db !== "undefined" && cred.user) {
+                await db.collection("users").doc(cred.user.uid).set({
+                    name: fallbackName,
+                    email: cred.user.email || email,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+            }
+        } else {
+            await auth.signInWithEmailAndPassword(email, password);
+        }
+    } catch (err) {
+        showAuthFeedback(getFriendlyAuthError(err));
+    } finally {
+        if (submitBtn) submitBtn.disabled = false;
+    }
+}
+
+function openLegalModal(tabName = "privacy") {
+    const modal = document.getElementById("legal-modal");
+    if (!modal) return;
+    modal.style.display = "flex";
+    switchLegalTab(tabName);
+}
+
+function closeLegalModal() {
+    const modal = document.getElementById("legal-modal");
+    if (modal) modal.style.display = "none";
+}
+
+function switchLegalTab(tabName) {
+    const tabs = ["privacy", "terms", "contact"];
+    tabs.forEach((t) => {
+        const btn = document.getElementById("legal-tab-" + t);
+        const panel = document.getElementById("legal-content-" + t);
+        if (btn) btn.classList.toggle("active", t === tabName);
+        if (panel) panel.style.display = t === tabName ? "block" : "none";
+    });
+}
