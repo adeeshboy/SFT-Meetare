@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="si">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -64,7 +64,9 @@
 
             <div class="pro-plan-box">
                 <div class="pro-price">IdeaMart Mobile Billing</div>
-                <div class="pro-note" id="pro-status-note">IdeaMart approval ලැබුණු පසු subscription link / webhook හරහා Pro සක්‍රීය වේ (Admin හරහා Manual Pro ද ලබා ගත හැක).</div>
+                <div class="pro-note" id="pro-status-note">
+                    IdeaMart mobile billing හරහා Pro සක්‍රීය වේ (Admin හරහා Manual Pro ද ලබා ගත හැක). Unsubscribe කිරීමට / සහායට: <strong>techwaddosupport@gmail.com</strong> හෝ WhatsApp <strong>94713748678</strong> (24 Hours Support).
+                </div>
             </div>
 
             <div class="modal-actions">
@@ -76,7 +78,53 @@
         </div>
     </div>
 
-    <!-- GOOGLE LOGIN ONLY PAGE -->
+    <!-- PRIVACY POLICY / TERMS / CONTACT MODAL -->
+    <div id="legal-modal" class="modal-backdrop" style="display:none;">
+        <div class="modal-card legal-modal-card">
+            <div class="legal-tabs">
+                <button type="button" class="legal-tab-btn active" id="legal-tab-privacy" onclick="switchLegalTab('privacy')">Privacy Policy</button>
+                <button type="button" class="legal-tab-btn" id="legal-tab-terms" onclick="switchLegalTab('terms')">Terms of Service</button>
+                <button type="button" class="legal-tab-btn" id="legal-tab-contact" onclick="switchLegalTab('contact')">Contact Us</button>
+            </div>
+
+            <div id="legal-content-privacy" class="legal-tab-panel">
+                <h3>Privacy Policy — Techwaddo</h3>
+                <p>Techwaddo (A/L SFT, ET &amp; ICT Learning Platform) ඔබගේ පෞද්ගලිකත්වය ආරක්ෂා කරයි.</p>
+                <ul>
+                    <li><strong>Collected Data:</strong> Google Sign-In හෝ Email/Password login හරහා ඔබගේ Name, Email, User ID, Quiz Scores, MCQ Usage Count, සහ Pro Subscription status පමණක් Firebase Authentication &amp; Firestore හි සුරැකේ.</li>
+                    <li><strong>How Data is Used:</strong> ඔබගේ progress tracking, Weekly Leaderboard ranks, 10 Free MCQs limit / Pro access verification, සහ student support සඳහා පමණක් භාවිත කරයි.</li>
+                    <li><strong>Third-Party Sharing:</strong> ළමයින්ගේ පෞද්ගලික තොරතුරු වාණිජ අරමුණු සඳහා third parties වෙත විකුණන්නේ හෝ බෙදා ගන්නේ නැත.</li>
+                    <li><strong>Data Deletion / Support:</strong> ඔබගේ account හෝ data ඉවත් කිරීමට <strong>techwaddosupport@gmail.com</strong> වෙත email එකක් එවන්න.</li>
+                </ul>
+            </div>
+
+            <div id="legal-content-terms" class="legal-tab-panel" style="display:none;">
+                <h3>Terms of Service &amp; Subscription</h3>
+                <p>Techwaddo භාවිත කිරීමෙන් ඔබ පහත කොන්දේසි වලට එකඟ වේ:</p>
+                <ul>
+                    <li><strong>Educational Use Only:</strong> Syllabus MCQs, Past Papers, සහ study materials පෞද්ගලික අධ්‍යයන කටයුතු සඳහා පමණි. අවසරයකින් තොරව bulk copy හෝ commercial redistribution තහනම්ය.</li>
+                    <li><strong>Free vs. Pro Access:</strong> Non-Pro users හට Free MCQs 10ක් දක්වා පිළිතුරු සැපයිය හැක. Unlimited MCQs සහ Past Papers downloads සඳහා IdeaMart Pro හෝ Admin-granted Pro access අවශ්‍ය වේ.</li>
+                    <li><strong>IdeaMart Billing &amp; Cancellation:</strong> IdeaMart subscription charges අදාළ mobile operator / IdeaMart billing rules යටතේ අදාළ වේ. Subscription නතර කිරීමට හෝ ගැටලුවලට 24 Hours support හරහා සම්බන්ධ වන්න.</li>
+                </ul>
+            </div>
+
+            <div id="legal-content-contact" class="legal-tab-panel" style="display:none;">
+                <h3>Contact &amp; 24 Hours Support</h3>
+                <p>Techwaddo login, IdeaMart subscription, past papers, හෝ quiz ගැටලු සඳහා පැය 24 පුරාම සහාය ලබා ගත හැක:</p>
+                <div class="support-box">
+                    <p><strong>📧 Email:</strong> <a href="mailto:techwaddosupport@gmail.com">techwaddosupport@gmail.com</a></p>
+                    <p><strong>📱 WhatsApp:</strong> <a href="https://wa.me/94713748678" target="_blank" rel="noopener noreferrer">+94 71 374 8678</a></p>
+                    <p><strong>🕒 Support Hours:</strong> 24 Hours (Open 7 Days a Week)</p>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" onclick="closeLegalModal()" class="btn-submit-mcq">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOGIN PAGE (GOOGLE SIGN-IN + EMAIL/PASSWORD) -->
     <div id="login-page" class="page active">
         <button type="button" class="theme-toggle-btn floating-theme-btn" id="login-theme-btn" onclick="toggleTheme()" title="Switch Dark / Light Mode">
             <i class="fas fa-sun"></i>
@@ -94,6 +142,29 @@
                 </div>
                 <span class="google-btn-text">Sign in with Google</span>
             </button>
+
+            <div class="auth-divider"><span>OR EMAIL / PASSWORD</span></div>
+
+            <div class="auth-mode-tabs">
+                <button type="button" class="auth-mode-btn active" id="auth-mode-login" onclick="setAuthMode('login')">Sign In</button>
+                <button type="button" class="auth-mode-btn" id="auth-mode-signup" onclick="setAuthMode('signup')">Create Account</button>
+            </div>
+
+            <form id="email-auth-form" class="email-auth-form" onsubmit="handleEmailAuthSubmit(event)">
+                <input type="text" id="auth-name-input" placeholder="ඔබගේ නම (Full Name)" class="auth-input" style="display:none;">
+                <input type="email" id="auth-email-input" placeholder="Email Address" class="auth-input" required>
+                <input type="password" id="auth-password-input" placeholder="Password (min 6 characters)" class="auth-input" minlength="6" required>
+                <div id="auth-feedback-msg" class="auth-feedback" style="display:none;"></div>
+                <button type="submit" id="email-auth-submit-btn" class="email-submit-btn">Sign In with Email</button>
+            </form>
+
+            <div class="login-legal-row">
+                <button type="button" class="inline-link-btn" onclick="openLegalModal('privacy')">Privacy Policy</button>
+                <span>•</span>
+                <button type="button" class="inline-link-btn" onclick="openLegalModal('terms')">Terms</button>
+                <span>•</span>
+                <button type="button" class="inline-link-btn" onclick="openLegalModal('contact')">24h Support</button>
+            </div>
         </div>
     </div>
 
@@ -119,7 +190,7 @@
         <div id="sidebar" class="sidebar">
             <button id="close-btn" class="close-btn">&times;</button>
             <div class="sidebar-content">
-                <h3 class="side-title">Navigation & Tools</h3>
+                <h3 class="side-title">Navigation &amp; Tools</h3>
                 <div class="side-nav-group">
                     <button type="button" class="side-nav-btn active" id="tab-all" onclick="selectSideView('all')">
                         <i class="fas fa-layer-group"></i> Show All
@@ -155,17 +226,20 @@
                 </div>
 
                 <hr class="nav-hr">
-                <h3 class="side-title">About Developer</h3>
+                <h3 class="side-title">About &amp; Support</h3>
                 <div class="dev-info">
                     <i class="fas fa-laptop-code dev-icon"></i>
                     <p><strong>Developer:</strong> Adeesha Lakshitha</p>
-                    <p id="dev-desc">Techwaddo is an advanced educational portal designed exclusively for Advanced Level Technology students (SFT, ET & ICT).</p>
+                    <p><strong>Email:</strong> techwaddosupport@gmail.com</p>
+                    <p><strong>WhatsApp:</strong> +94 71 374 8678</p>
+                    <p><strong>Support:</strong> 24 Hours</p>
+                    <p id="dev-desc">Techwaddo is an advanced educational portal designed exclusively for Advanced Level Technology students (SFT, ET &amp; ICT).</p>
                 </div>
                 <hr class="nav-hr">
                 <div class="legal-links">
-                    <a href="#">Privacy Policy</a>
-                    <a href="#">Terms of Service</a>
-                    <a href="#">Contact Us</a>
+                    <button type="button" class="legal-link-btn" onclick="openLegalModal('privacy')">Privacy Policy</button>
+                    <button type="button" class="legal-link-btn" onclick="openLegalModal('terms')">Terms of Service</button>
+                    <button type="button" class="legal-link-btn" onclick="openLegalModal('contact')">Contact Us</button>
                 </div>
             </div>
         </div>
@@ -196,7 +270,6 @@
         <div id="leaderboard-overlay" class="sidebar-overlay" onclick="closeLeaderboardDrawer()"></div>
 
         <main class="main-content">
-
             <!-- BIG STREAM CARDS (SFT | ET | ICT) -->
             <div class="stream-cards-grid" id="stream-switcher-bar">
                 <button type="button" class="stream-big-card active" id="stream-SFT" onclick="switchStream('SFT')">
@@ -212,7 +285,7 @@
                 <button type="button" class="stream-big-card" id="stream-ICT" onclick="switchStream('ICT')">
                     <span class="stream-card-icon">💻</span>
                     <span class="stream-card-code">ICT</span>
-                    <span class="stream-card-sub">Information & Comm. Tech</span>
+                    <span class="stream-card-sub">Information &amp; Comm. Tech</span>
                 </button>
             </div>
 
@@ -223,7 +296,7 @@
                 
                 <!-- Admin Panel Section -->
                 <section class="cat-section" id="section-admin" style="display:none;">
-                    <h2 class="cat-title admin-title"><i class="fas fa-user-shield"></i> Admin Panel — Manual Pro & Pending MCQs</h2>
+                    <h2 class="cat-title admin-title"><i class="fas fa-user-shield"></i> Admin Panel — Manual Pro &amp; Pending MCQs</h2>
 
                     <div class="admin-manual-pro-card">
                         <h3 style="margin-bottom:8px;font-size:16px;">👑 Manual Pro Access දෙන්න</h3>
